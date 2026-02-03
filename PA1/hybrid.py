@@ -19,7 +19,7 @@ def cross_correlation_2d(img, kernel):
         height and the number of color channels)
     '''
     # TODO-BLOCK-BEGIN
-    # floats for computations
+    
     img_in = img.astype(np.float32, copy=False)
     kernel = kernel.astype(np.float32, copy=False)
 
@@ -81,7 +81,8 @@ def convolve_2d(img, kernel):
         height and the number of color channels)
     '''
     # TODO-BLOCK-BEGIN
-    
+    kernel_flipped = kernel[::-1, ::-1]
+    return cross_correlation_2d(img, kernel_flipped)
     # TODO-BLOCK-END
 
 def gaussian_blur_kernel_2d(sigma, height, width):
