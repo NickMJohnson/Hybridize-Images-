@@ -19,7 +19,52 @@ def cross_correlation_2d(img, kernel):
         height and the number of color channels)
     '''
     # TODO-BLOCK-BEGIN
-    raise Exception("TODO in hybrid.py not implemented")
+    # floats for computations
+    img_in = img.astype(np.float32, copy=False)
+    kernel = kernel.astype(np.float32, copy=False)
+
+    
+    kern_h, kern_w = kernel.shape
+    assert kern_h % 2 == 1 and kern_w % 2 == 1, "Kernel dimensions must be odd."
+
+    #If kernel = 3x3 zero pad with 1, 5x5 with 2 
+    #If kernel centered at border pixels, how many are needed to make kern_h x kern_w window 
+    pad_h = kern_h // 2
+    pad_w = kern_w // 2
+
+    # Handle input dimension of grayscale to (H,W,1)
+    if img_in.ndim == 2:
+        img_work = img_in[:, :, None]
+        squeeze_out = True
+    elif img_in.ndim == 3 and img_in.shape[2] == 3:
+        img_work = img_in
+        squeeze_out = False
+    else:
+        raise ValueError("img dim wrong must be in form HxW or HxWx3")
+
+    H, W, C = img_work.shape
+
+    # Zero pad
+    padded = np.pad(
+        img_work,
+        pad_width=((pad_h, pad_h), (pad_w, pad_w), (0, 0)),
+        mode="constant",
+        constant_values=0
+    )
+
+    out = np.zeros((H, W, C), dtype=np.float32)
+
+    for y in range(H):
+        for x in range(W):
+            # neighborhood window
+            window = padded[y:y+kern_h, x:x+kern_w, :]  # (kern_h, kern_w, C)
+            # multiply kernel by window, sum over kern_h,kern_w
+            #Kernel dimension (kern_h, kern_w) broadcast to (kern_h, kern_w, C)
+            out[y, x, :] = np.sum(window * kernel[:, :, None], axis=(0, 1))
+
+    if squeeze_out:
+        return out[:, :, 0]
+    return out
     # TODO-BLOCK-END
 
 def convolve_2d(img, kernel):
@@ -36,7 +81,7 @@ def convolve_2d(img, kernel):
         height and the number of color channels)
     '''
     # TODO-BLOCK-BEGIN
-    raise Exception("TODO in hybrid.py not implemented")
+    
     # TODO-BLOCK-END
 
 def gaussian_blur_kernel_2d(sigma, height, width):
