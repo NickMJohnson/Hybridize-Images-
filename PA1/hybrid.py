@@ -101,7 +101,23 @@ def gaussian_blur_kernel_2d(sigma, height, width):
         with an image results in a Gaussian-blurred image.
     '''
     # TODO-BLOCK-BEGIN
-    raise Exception("TODO in hybrid.py not implemented")
+
+    # Build a matrix of height and width
+    kernel = np.zeros((height, width), dtype=np.float32)
+
+    # Center coordinates
+    center_y = height // 2
+    center_x = width // 2
+
+    # Compute each cell with the gausian formula for the given sigma, x, y
+    for y in range(height):
+        for x in range(width):
+            exponent = -((x - center_x) ** 2 + (y - center_y) ** 2) / (2 * sigma ** 2)
+            kernel[y, x] = (1 / (2 * np.pi * sigma ** 2)) * np.exp(exponent)
+    # Normalize the kernel so that the sum is 1
+    kernel /= np.sum(kernel)
+    return kernel
+
     # TODO-BLOCK-END
 
 def low_pass(img, sigma, size):
@@ -114,7 +130,10 @@ def low_pass(img, sigma, size):
         height and the number of color channels)
     '''
     # TODO-BLOCK-BEGIN
-    raise Exception("TODO in hybrid.py not implemented")
+
+    kernel = gaussian_blur_kernel_2d(sigma, size, size)
+    return convolve_2d(img, kernel)
+
     # TODO-BLOCK-END
 
 def high_pass(img, sigma, size):
@@ -127,7 +146,10 @@ def high_pass(img, sigma, size):
         height and the number of color channels)
     '''
     # TODO-BLOCK-BEGIN
-    raise Exception("TODO in hybrid.py not implemented")
+    
+    low_passed = low_pass(img, sigma, size)
+    return img - low_passed
+
     # TODO-BLOCK-END
 
 def create_hybrid_image(img1, img2, sigma1, size1, high_low1, sigma2, size2,
